@@ -1,41 +1,66 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Etiquetas Clemont</title>
+<title>Clemont · Etiquetas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#f6f6f4;--fg:#1b1b1b;--mut:#666;--card:#fff;--line:#ddd;--acc:#111}
-@media (prefers-color-scheme:dark){:root{--bg:#161616;--fg:#eee;--mut:#999;--card:#222;--line:#333;--acc:#eee}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
-main{max-width:1100px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0 2px}p{color:var(--mut);margin:0 0 14px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
-button,label.btn{border:1px solid var(--acc);background:var(--acc);color:var(--bg);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
-button.sec{background:transparent;color:var(--fg)}button:disabled{opacity:.4;cursor:default}
-select{font:inherit;padding:7px;border-radius:8px;background:var(--card);color:var(--fg);border:1px solid var(--line)}
-#st{font-size:13px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;white-space:nowrap}
-td input{width:64px;font:inherit;padding:3px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px}
-.wrap{overflow-x:auto}.grid{display:grid;grid-template-columns:1fr 220px;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
-.tag{width:198px;height:252px;background:#fff;color:#000;border-radius:10px;padding:8px;text-align:center;font:600 11px/1.25 Arial,sans-serif;box-shadow:0 1px 4px #0003;display:flex;flex-direction:column;align-items:center}
-.tag img{width:160px;margin:2px 0 4px}.tag svg{margin-top:4px}tr.sel{outline:2px solid var(--acc)}tr[data-i]{cursor:pointer}
-</style></head><body><main>
-<h1>Etiquetas Clemont</h1>
-<p>Sube el Excel (REFERENCIA, SKU, COLOR, TALLA COL, TALLA USA, PVP FINAL, EAN, DESCRIPCION LARGA, CANTIDAD), revisa y imprime en la Zebra.</p>
-<div class="bar">
- <label class="btn">Subir Excel<input id="f" type="file" accept=".xlsx,.xls,.csv" hidden></label>
- <button class="sec" id="tpl">Descargar plantilla</button>
- <span style="flex:1"></span>
- <select id="pr"><option>Buscando impresora…</option></select>
- <button class="sec" id="test" disabled>Imprimir 1 de prueba</button>
- <button id="go" disabled>Imprimir todo</button>
- <button class="sec" id="dl" disabled>Descargar .zpl</button>
-</div>
-<div id="st">Para imprimir directo se necesita Zebra Browser Print instalado en este PC. Sin él, usa "Descargar .zpl".</div>
-<div class="grid" style="margin-top:12px"><div class="wrap"><table id="t"></table></div><div id="pv"></div></div>
-</main>
+:root{--bg:#f4f1ec;--paper:#fbfaf7;--ink:#141414;--mut:#8a857c;--line:#e4dfd6;--soft:#ebe6dd;--ok:#2f6b4f;--bad:#a1342b}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
+.brand{font:600 30px/1 'Cormorant Garamond',serif;letter-spacing:.02em}.brand small{font:500 11px Inter;letter-spacing:.28em;text-transform:uppercase;color:var(--mut);margin-left:14px;vertical-align:middle}
+.printer{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);letter-spacing:.04em}
+.dot{width:8px;height:8px;border-radius:50%;background:#c9c3b8;flex:none}.dot.on{background:var(--ok);box-shadow:0 0 0 4px #2f6b4f22}
+select{appearance:none;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer;max-width:240px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,3vw,40px);padding:clamp(16px,4vw,48px);max-width:1280px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.drop{display:block;border:1px dashed #cfc8bc;border-radius:14px;background:var(--paper);padding:56px 24px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--ink);background:#fff}
+.drop h2{font:500 26px/1.2 'Cormorant Garamond',serif;margin:0 0 6px;overflow-wrap:anywhere}.drop span{color:var(--mut);font-size:13px}
+.drop.mini{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.drop.mini h2{font-size:19px;margin:0}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.link:hover:not(:disabled){color:var(--ink)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.meta b{font:500 22px 'Cormorant Garamond',serif;letter-spacing:0;color:var(--ink);text-transform:none}
+.wrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:500 10.5px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+td{padding:12px 16px;border-bottom:1px solid var(--soft);white-space:nowrap}tr:last-child td{border-bottom:0}
+tr[data-i]{cursor:pointer;transition:background .15s}tr[data-i]:hover{background:#f6f3ee}tr.sel{background:#efebe3}
+td.ref{font-weight:600}td.bad{color:var(--bad)}td.mono{font-variant-numeric:tabular-nums;color:#4b4741}
+td input{width:70px;font:inherit;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+td input:focus{outline:0;border-color:var(--ink)}
+aside{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:14px}
+.stage{background:var(--soft);border-radius:14px;padding:28px;display:grid;place-items:center;min-height:330px}
+.tag{width:198px;height:252px;background:#fff;color:#000;border-radius:12px;padding:10px 9px;text-align:center;font:600 10.5px/1.3 Arial,sans-serif;box-shadow:0 14px 30px -12px #0004,0 1px 2px #0002;display:flex;flex-direction:column;align-items:center}
+.tag img{width:150px;margin:2px 0 6px}.tag svg{margin-top:6px}.empty{color:var(--mut);font:italic 500 18px 'Cormorant Garamond',serif}
+button.primary{width:100%;padding:15px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:500 13px Inter;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:.2s}
+button.primary:hover:not(:disabled){background:#2c2a27}button:disabled{opacity:.35;cursor:default}
+.row{display:flex;justify-content:space-between;gap:10px}.row .link{font-size:12.5px}
+#st{min-height:18px;font-size:12.5px;color:var(--mut);text-align:center}#st.err{color:var(--bad)}
+</style></head><body>
+<header><div class="brand">Clemont<small>Etiquetas</small></div>
+<label class="printer"><span class="dot" id="dot"></span><select id="pr"><option>Buscando impresora…</option></select></label></header>
+<main><section>
+ <label class="drop" id="drop"><input id="f" type="file" accept=".xlsx,.xls,.csv" hidden>
+  <h2 id="dh">Suelta aquí el Excel</h2><span id="ds">o haz clic para buscarlo</span></label>
+ <div id="list" hidden>
+  <div class="meta"><span>Tallas</span><span><b id="tot">0</b> etiquetas</span></div>
+  <div class="wrap"><table id="t"></table></div>
+ </div>
+ <div class="meta" style="text-transform:none;letter-spacing:0"><button class="link" id="tpl">Descargar plantilla</button></div>
+</section>
+<aside>
+ <div class="stage" id="pv"><span class="empty">Vista previa</span></div>
+ <button class="primary" id="go" disabled>Imprimir</button>
+ <div class="row"><button class="link" id="test" disabled>Imprimir una de prueba</button><button class="link" id="dl" disabled>Descargar .zpl</button></div>
+ <div id="st"></div>
+</aside></main>
 <script>
 const GFA='^GFA,675,675,25,00000038000000000000000000000000000000000000000000000001FF800000000000000000000000000000000000000000000007FFFF000000000000000000000000000000000000000000001FFFFE000000000000000000000000000000000000000000007FE3FC000000000000000000000000000000000000000001E1F3C000000600000000000000000000000000000000000007C7F3800000FE0000000000000000000000000000000000000F8FF3800000FE0000000000000000000000000000000000001F0FF38000007E00000000000000000000000000303FE000003F0FF3800000FE000000000800200000001FC001FFFFE000083E0FF3800000FE000000001E00F80F00003FFE01FF83E0001C7E0FF3800000FE00003F003F87FC7FD807F8FF80FF03E000107E0FF3800000FE003FFFC0FFFFFFFFF807E03F807F01E00030FE0FF3800000FE003FFFE0FFF0FF0FF007E03F80FF01E00020FE0FF3800000FE001FCFF01FC0FE0FF007E03F807F01E00020FE0FF1800000FE001FCFE01FC0FE0FF007E03F807F01C00030FF0FE1C00000FE001FCF001FC07E0FF007E03F807F01800030FF8FC1C00000FE001FFC001FC07E0FF007E03F807F01800010FFDF01C000007E001FE0001FC07E0FF007E03F80FF018000187FFC01C000007F001FE0001FC07E0FF007F03FC0FF01C8001C3FFC01C000207F001FE0001FC0FF0FF80FF83FC0FF0058001F1FFE01C000E0FF001FF0003FE0FF8FF807FFFF807E0010001E0FFFC1C00F80FF803FFFE07FFFFF87F8000FE000180000000007FFFFE0FE00FFE0CFFFC0FFE7FF07E000000000000000000003FFFFFFFC007F80001F000380000000000000000000000000001FFFFFC000000000000000000000000000000000000000000000FFFC000000000000000000000000000000000000000000', LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQQAAAAjCAAAAABXvSvsAAACIklEQVR4nOVZ2RaEIAj1evz/X2bOZAuiKNoyTfEwU6YCF2QpkGsRnGtP+mtCXT+wa3opCCgPPw2O0A/B8ygMQEBvAQHsmp4eG8BU+moab6POFP+XIWJ3TwUB35/pDokDGLQ2Trv9ccD0S73hcJ38zxgsIKwYvCYj5CBg1JoxTtyaDJEsrPP2eXSj8jyBVI4sQsFW+odfFUWZDuiwAtRwPOtiVSkyDTwZXEeQxoGAoebETMO6D/N8r0pC9bL5GCphvNpLiDkPgN0mDsL04UGc4cmDlKVBnuYEHaj9xxzl3bglZUJCRwdnTGbt4B0qi904FfiuJq0pvZ82lc2O4MKFUXF2BmmZ5ATk9522wIAne3cKMf75kSbij6WoOw/hyHLvTiaqi5U9/EX97dUndLhEmdEFtzNJ4Q0BAsQqZbyXsOTyGgSn0MqPWhj77TLR9jiJ8RMETNZbpPLFVYfKfC0Cetmjj3ouINDdSrWn0h3MXm+gfD40ZrhLu7BeZrH0gNLCOD9oqaN15n2AyokVQl2bTy/MoD6Az/3EwGDbsT25NKOmjU0/fKlUV27akMz3arOJ4mvFJD8WQVoGlaatrElh0TycZSb9Hb/cOletI7DFWAFZuSd7Z1297IuVtNqFQYW12DaTQ1O1swGG4cWD7P7KDf72ZIIXdj9AjdsVyQVW8xi8s1aZal4rNqNbfIFqUVHKf/80BSG75Vw8jqCbNqGn6j/RB66TqlY3ONtzAAAAAElFTkSuQmCC', W=264, H=336; // 33x42 mm a 203 dpi, margen ~1.5 mm (12 puntos)
 let rows=[], dev=null, sel=0;
-const $=id=>document.getElementById(id), st=m=>$('st').textContent=m;
+const $=id=>document.getElementById(id), st=(m,e)=>{$('st').textContent=m;$('st').className=e?'err':''};
 const norm=s=>String(s??'').toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'');
 const money=v=>v===''||isNaN(+v)?String(v??''):'$'+Math.round(+v).toString().replace(/\B(?=(\d{3})+$)/g,'.');
 const num=v=>String(v??'').replace(/\.0+$/,'').trim();
@@ -65,24 +90,25 @@ function bars(e){const L=['0001101','0011001','0010011','0111101','0100011','011
  P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'],d=[...e].map(Number);
  let s='101';for(let i=0;i<6;i++)s+=(P[d[0]][i]=='L'?L:G)[d[i+1]];s+='01010';for(let i=7;i<13;i++)s+=R[d[i]];return s+'101'}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function preview(r){if(!r){$('pv').innerHTML='';return}
- const svg=r.ok?`<svg width="190" height="60" viewBox="0 0 95 60" preserveAspectRatio="none">${[...bars(r.ean)].map((x,i)=>x=='1'?`<rect x="${i}" width="1" height="48"/>`:'').join('')}<text x="47.5" y="58" font-size="9" text-anchor="middle" font-family="monospace">${r.ean}</text></svg>`:'<b style="color:#c00">EAN inválido</b>';
+function preview(r){if(!r){$('pv').innerHTML='<span class="empty">Vista previa</span>';return}
+ const svg=r.ok?`<svg width="190" height="60" viewBox="0 0 95 60" preserveAspectRatio="none">${[...bars(r.ean)].map((x,i)=>x=='1'?`<rect x="${i}" width="1" height="48"/>`:'').join('')}<text x="47.5" y="58" font-size="9" text-anchor="middle" font-family="monospace">${r.ean}</text></svg>`:'<b style="color:#a1342b">EAN inválido</b>';
  $('pv').innerHTML=`<div class="tag"><img src="${LOGO}" alt="Clemont"><div>${[r.cat,r.ref,r.sku,'COL/US',r.tc+'/'+r.tu,r.color,r.pvp].map(esc).join('<br>')}</div>${svg}<div style="margin-top:auto">WWW.Clemont.co</div></div>`}
 
 const total=()=>rows.filter(r=>r.ok).reduce((s,r)=>s+r.qty,0);
-function buttons(){const n=total();$('go').disabled=!dev||!n;$('test').disabled=!dev||!rows.some(r=>r.ok);$('dl').disabled=!n}
-function draw(){const t=$('t');if(!rows.length){t.innerHTML='';preview();buttons();return}
- t.innerHTML='<tr><th>Ref</th><th>SKU</th><th>Color</th><th>Talla</th><th>PVP</th><th>EAN</th><th>Cant.</th></tr>'+rows.map((r,i)=>
- `<tr data-i="${i}" class="${i==sel?'sel':''}"><td>${esc(r.ref)}</td><td>${esc(r.sku)}</td><td>${esc(r.color)}</td><td>${esc(r.tc)}/${esc(r.tu)}</td><td>${esc(r.pvp)}</td><td style="${r.ok?'':'color:#c00'}">${esc(r.ean)}${r.ok?'':' ✗'}</td><td><input type="number" min="0" value="${r.qty}" data-q="${i}"></td></tr>`).join('');
- preview(rows[sel]);const bad=rows.filter(r=>!r.ok).length;
- st(`${rows.length} tallas · ${total()} etiquetas a imprimir${bad?` · ${bad} con EAN inválido (se omiten)`:''}`);buttons()}
-
+function buttons(){const n=total();$('tot').textContent=n.toLocaleString('es-CO');$('go').textContent=n?`Imprimir ${n} etiquetas`:'Imprimir';$('go').disabled=!dev||!n;$('test').disabled=!dev||!rows.some(r=>r.ok);$('dl').disabled=!n}
+function draw(){const t=$('t');$('list').hidden=!rows.length;$('drop').classList.toggle('mini',!!rows.length);
+ if(!rows.length){t.innerHTML='';preview();buttons();return}
+ t.innerHTML='<tr><th>Referencia</th><th>SKU</th><th>Color</th><th>Talla</th><th>Precio</th><th>EAN</th><th style="text-align:right">Cantidad</th></tr>'+rows.map((r,i)=>
+ `<tr data-i="${i}" class="${i==sel?'sel':''}"><td class="ref">${esc(r.ref)}</td><td class="mono">${esc(r.sku)}</td><td>${esc(r.color)}</td><td>${esc(r.tc)} / ${esc(r.tu)}</td><td class="mono">${esc(r.pvp)}</td><td class="mono ${r.ok?'':'bad'}">${esc(r.ean)}${r.ok?'':' · inválido'}</td><td style="text-align:right"><input type="number" min="0" value="${r.qty}" data-q="${i}"></td></tr>`).join('');
+ preview(rows[sel]);buttons()}
 $('t').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&e.target.tagName!='INPUT'){sel=+tr.dataset.i;draw()}};
 $('t').oninput=e=>{const i=e.target.dataset.q;if(i!=null){rows[i].qty=Math.max(0,parseInt(e.target.value)||0);buttons()}};
 $('f').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  const wb=XLSX.read(await file.arrayBuffer());rows=[];
  for(const n of wb.SheetNames)rows.push(...parse(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})));
- sel=0;draw();if(!rows.length)st('No encontré la fila de títulos con REFERENCIA y EAN.');e.target.value=''};
+ sel=0;$('dh').textContent=rows.length?file.name:'Suelta aquí el Excel';$('ds').textContent=rows.length?'Cambiar archivo':'o haz clic para buscarlo';draw();st(rows.length?'':'No encontré las columnas REFERENCIA y EAN.',!rows.length);e.target.value=''};
+const dz=$('drop');['dragover','dragenter'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(k=>dz.addEventListener(k,()=>dz.classList.remove('over')));
+dz.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)$('f').onchange({target:{files:[f],value:''}})});
 $('tpl').onclick=()=>{const ws=XLSX.utils.aoa_to_sheet([['REFERENCIA','SKU','COLOR','TALLA COL','TALLA USA','PVP FINAL','EAN','DESCRIPCION LARGA','CANTIDAD'],
  ['EJEMPLO','12345601','BLACK','L',34,390000,'7701234567893','SWEATERS WOMENS EJEMPLO',10]]);
  ws['!cols']=[14,12,10,10,10,12,16,36,10].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Etiquetas');XLSX.writeFile(wb,'plantilla_etiquetas_clemont.xlsx')};
@@ -95,10 +121,10 @@ async function find(){for(const b of ['https://localhost:9101','http://localhost
  const j=await (await fetch(b+'/available',{signal:AbortSignal.timeout(2500)})).json();base=b;
  const list=j.printer||[],pr=$('pr');pr.innerHTML=list.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')||'<option>Sin impresoras</option>';
  const z=list.findIndex(p=>/ZM400/i.test(p.name));if(z>=0)pr.value=z;dev=list[+pr.value]||null;pr.onchange=()=>{dev=list[+pr.value];buttons()};
- st('Conectado a Zebra Browser Print.');draw();return}catch{}}
- $('pr').innerHTML='<option>Browser Print no detectado</option>'}
+ $('dot').classList.toggle('on',!!dev);draw();return}catch{}}
+ $('pr').innerHTML='<option>Impresora no conectada</option>'}
 async function send(z){st('Enviando…');try{const r=await fetch(base+'/write',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({device:dev,data:z})});
- if(!r.ok)throw new Error('HTTP '+r.status);st('Enviado a '+dev.name)}catch(e){st('Error al imprimir: '+e.message)}}
+ if(!r.ok)throw new Error('HTTP '+r.status);st('Enviado a la impresora')}catch(e){st('No se pudo imprimir: '+e.message,1)}}
 $('test').onclick=()=>{const r=rows[sel]?.ok?rows[sel]:rows.find(r=>r.ok);if(r)send(zpl(r,1))};
 $('go').onclick=()=>{if(confirm(`¿Imprimir ${total()} etiquetas?`))send(all())};
 find();
