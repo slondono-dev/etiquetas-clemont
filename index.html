@@ -98,8 +98,8 @@ const total=()=>rows.filter(r=>r.ok).reduce((s,r)=>s+r.qty,0);
 function buttons(){const n=total();$('tot').textContent=n.toLocaleString('es-CO');$('go').textContent=n?`Imprimir ${n} etiquetas`:'Imprimir';$('go').disabled=!dev||!n;$('test').disabled=!dev||!rows.some(r=>r.ok);$('dl').disabled=!n}
 function draw(){const t=$('t');$('list').hidden=!rows.length;$('drop').classList.toggle('mini',!!rows.length);
  if(!rows.length){t.innerHTML='';preview();buttons();return}
- t.innerHTML='<tr><th>Referencia</th><th>SKU</th><th>Color</th><th>Talla</th><th>Precio</th><th>EAN</th><th style="text-align:right">Cantidad</th></tr>'+rows.map((r,i)=>
- `<tr data-i="${i}" class="${i==sel?'sel':''}"><td class="ref">${esc(r.ref)}</td><td class="mono">${esc(r.sku)}</td><td>${esc(r.color)}</td><td>${esc(r.tc)} / ${esc(r.tu)}</td><td class="mono">${esc(r.pvp)}</td><td class="mono ${r.ok?'':'bad'}">${esc(r.ean)}${r.ok?'':' · inválido'}</td><td style="text-align:right"><input type="number" min="0" value="${r.qty}" data-q="${i}"></td></tr>`).join('');
+ t.innerHTML='<tr><th>Referencia</th><th>Color</th><th>Talla</th><th>Precio</th><th>EAN</th><th style="text-align:right">Cantidad</th></tr>'+rows.map((r,i)=>
+ `<tr data-i="${i}" class="${i==sel?'sel':''}"><td class="ref">${esc(r.ref)}</td><td>${esc(r.color)}</td><td>${esc(r.tc)} / ${esc(r.tu)}</td><td class="mono">${esc(r.pvp)}</td><td class="mono ${r.ok?'':'bad'}">${esc(r.ean)}${r.ok?'':' · inválido'}</td><td style="text-align:right"><input type="number" min="0" value="${r.qty}" data-q="${i}"></td></tr>`).join('');
  preview(rows[sel]);buttons()}
 $('t').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&e.target.tagName!='INPUT'){sel=+tr.dataset.i;draw()}};
 $('t').oninput=e=>{const i=e.target.dataset.q;if(i!=null){rows[i].qty=Math.max(0,parseInt(e.target.value)||0);buttons()}};
