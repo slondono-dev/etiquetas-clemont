@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etiquetas Clemont</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f6f4;--fg:#1b1b1b;--mut:#666;--card:#fff;--line:#ddd;--acc:#111}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--fg:#eee;--mut:#999;--card:#222;--line:#333;--acc:#eee}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0 2px}p{color:var(--mut);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button,label.btn{border:1px solid var(--acc);background:var(--acc);color:var(--bg);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.sec{background:transparent;color:var(--fg)}button:disabled{opacity:.4;cursor:default}
+select{font:inherit;padding:7px;border-radius:8px;background:var(--card);color:var(--fg);border:1px solid var(--line)}
+#st{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;white-space:nowrap}
+td input{width:64px;font:inherit;padding:3px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+.wrap{overflow-x:auto}.grid{display:grid;grid-template-columns:1fr 220px;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.tag{width:200px;height:250px;background:#fff;color:#000;border-radius:10px;padding:8px;text-align:center;font:600 11px/1.25 Arial,sans-serif;box-shadow:0 1px 4px #0003;display:flex;flex-direction:column;align-items:center}
+.tag img{width:160px;margin:2px 0 4px}.tag svg{margin-top:4px}tr.sel{outline:2px solid var(--acc)}tr[data-i]{cursor:pointer}
+</style></head><body><main>
+<h1>Etiquetas Clemont</h1>
+<p>Sube el Excel (REFERENCIA, SKU, COLOR, TALLA COL, TALLA USA, PVP FINAL, EAN, DESCRIPCION LARGA, CANTIDAD), revisa y imprime en la Zebra.</p>
+<div class="bar">
+ <label class="btn">Subir Excel<input id="f" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+ <button class="sec" id="tpl">Descargar plantilla</button>
+ <span style="flex:1"></span>
+ <select id="pr"><option>Buscando impresora…</option></select>
+ <button class="sec" id="test" disabled>Imprimir 1 de prueba</button>
+ <button id="go" disabled>Imprimir todo</button>
+ <button class="sec" id="dl" disabled>Descargar .zpl</button>
+</div>
+<div id="st">Para imprimir directo se necesita Zebra Browser Print instalado en este PC. Sin él, usa "Descargar .zpl".</div>
+<div class="grid" style="margin-top:12px"><div class="wrap"><table id="t"></table></div><div id="pv"></div></div>
+</main>
+<script>
+const GFA='^GFA,1155,1155,33,00000000380000000000000000000000000000000000000000000000000000000F00000003FFC000000000000000000000000000000000000000000000000000000F00000007FFFFF0000000000000000000000000000000000000000000000000000F0000001FFFFFF0000000000000000000000000000000000000000000000000000F0000007FFFFFE0000000000000000000000000000000000000000000000000000F000001FFE3FFC0000000000000000000000000000000000000000000000000000F001E07E7C0DF00000000000000000000000000000000000000000000000000000F007C1FC7800000000F00000000000000000000000000000000000000000000000F01F87FC780000003FE00000000000000000000000000000000000000000000000F03F1FFC780000003FE00000000000000000000000000000000000000000000000F07E1FFC780000001FE000000000000000000000000000000000000007C0000000F0FC1FFC780000001FF00000000000000000000000000004000003C07FF8000000F1FC1FFC780000001FF0000000000008000600000000007FC0001FFFFFF8000030F3F81FFC780000001FF000000000003F001F801F000001FFFF001FFF03F8000038F3F81FFC780000001FF0000007F0007FC0FFE0FFCC007FF1FFE00FFE03F8000060F7F81FFE780000001FF00000FFF801FFE3FFFFFFFC007F803FE00FFE01F8000060F7F81FFC780000001FF0003FFFFE03FFFFFFFFFFFC007F803FE007FC01F80000C0FFF81FFC780000001FF0003FFFFF01FFFC1FFC1FF8007F803FE00FFE01F80000C0FFF81FFC780000001FF0001FFBFF803FF01FF81FF8007F803FE007FE01F80000C0FFF81FFC780000001FF0001FF1FF803FE01FF01FF8007F803FE007FE01F80000C0FFF81FF8380000001FF0001FF1FE003FE00FF01FF8007F803FE007FE01E00000E0FFFC1FF03C0000001FF0001FFBF0003FE00FF01FF8007F803FE007FC00C00000E0FFFE1FE03C0000001FF0001FFF80003FE00FF01FF8007F803FE007FE00C0000020FFFF1F803C0000001FF0001FFC00003FE00FF01FF8007F803FE00FFE00C4000030F7FFFF003C0000000FF0001FF800003FE00FF01FF8007F803FF00FFE00E0000030F7FFFC003C0000000FF8001FF800003FE00FF01FF8007FC03FF00FFE00A3000078F3FFFC003C0000100FF8001FF800003FE01FF81FFC00FFE03FF00FFE002F00003FF1FFFE003C0000701FF8001FFC00007FF01FFC1FFC00FFFF7FE007FC000C00003EF0FFFF803C0003E01FFC003FFFFF00FFFE3FFE1FFE0007FFF80001F80000000038F07FFFF07C003F803FFE007FFFFE01FFFFFFFE0FFC00003FE00000400000000000F03FFFFFFE03FE003FFF81CFFFFC03FFF9FFF80FF0000000000000000000000000F00FFFFFFFFFFC000FFE000007F00003E000400000000000000000000000000000F001FFFFFFFFE00000F80000000000000000000000000000000000000000000000F0001FFFFFFF000000000000000000000000000000000000000000000000000000F000007FFFE0000000000000000000000000000000000000000000000000000000F', LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQQAAAAjCAAAAABXvSvsAAACIklEQVR4nOVZ2RaEIAj1evz/X2bOZAuiKNoyTfEwU6YCF2QpkGsRnGtP+mtCXT+wa3opCCgPPw2O0A/B8ygMQEBvAQHsmp4eG8BU+moab6POFP+XIWJ3TwUB35/pDokDGLQ2Trv9ccD0S73hcJ38zxgsIKwYvCYj5CBg1JoxTtyaDJEsrPP2eXSj8jyBVI4sQsFW+odfFUWZDuiwAtRwPOtiVSkyDTwZXEeQxoGAoebETMO6D/N8r0pC9bL5GCphvNpLiDkPgN0mDsL04UGc4cmDlKVBnuYEHaj9xxzl3bglZUJCRwdnTGbt4B0qi904FfiuJq0pvZ82lc2O4MKFUXF2BmmZ5ATk9522wIAne3cKMf75kSbij6WoOw/hyHLvTiaqi5U9/EX97dUndLhEmdEFtzNJ4Q0BAsQqZbyXsOTyGgSn0MqPWhj77TLR9jiJ8RMETNZbpPLFVYfKfC0Cetmjj3ouINDdSrWn0h3MXm+gfD40ZrhLu7BeZrH0gNLCOD9oqaN15n2AyokVQl2bTy/MoD6Az/3EwGDbsT25NKOmjU0/fKlUV27akMz3arOJ4mvFJD8WQVoGlaatrElh0TycZSb9Hb/cOletI7DFWAFZuSd7Z1297IuVtNqFQYW12DaTQ1O1swGG4cWD7P7KDf72ZIIXdj9AjdsVyQVW8xi8s1aZal4rNqNbfIFqUVHKf/80BSG75Vw8jqCbNqGn6j/RB66TqlY3ONtzAAAAAElFTkSuQmCC', W=320, H=400; // 40x50 mm a 203 dpi
+let rows=[], dev=null, sel=0;
+const $=id=>document.getElementById(id), st=m=>$('st').textContent=m;
+const norm=s=>String(s??'').toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'');
+const money=v=>v===''||isNaN(+v)?String(v??''):'$'+Math.round(+v).toString().replace(/\B(?=(\d{3})+$)/g,'.');
+const num=v=>String(v??'').replace(/\.0+$/,'').trim();
+const zsafe=s=>String(s).replace(/[\^~]/g,' ');
+
+function eanOk(e){if(!/^\d{13}$/.test(e))return false;const d=[...e].map(Number);
+ return (10-(d.slice(0,12).reduce((s,x,i)=>s+x*(i%2?3:1),0)%10))%10===d[12]}
+
+function parse(aoa){const out=[];let c=null;
+ for(const r of aoa){const k=r.map(norm);
+  if(k.includes('EAN')&&k.includes('REFERENCIA')){c={...c};k.forEach((x,i)=>x&&(c[x]=i));continue}
+  if(!c||!r[c.EAN])continue; const g=x=>c[x]!=null?r[c[x]]:'';
+  const ref=String(g('REFERENCIA')).trim(), desc=String(g('DESCRIPCIONLARGA')).toUpperCase().trim(), ean=num(g('EAN'));
+  out.push({ref,cat:ref&&desc.includes(ref.toUpperCase())?desc.split(ref.toUpperCase())[0].trim():desc,
+   sku:num(g('SKU')),color:String(g('COLOR')).trim(),tc:String(g('TALLACOL')).trim(),tu:num(g('TALLAUSA')),
+   pvp:money(g('PVPFINAL')),ean,ok:eanOk(ean),qty:parseInt(g('CANTIDAD'))||0})}
+ return out}
+
+function zpl(r,q){const L=[r.cat,r.ref,r.sku,'COL/US',`${r.tc}/${r.tu}`,r.color,r.pvp];let y=58,
+ z=`^XA^CI28^PW${W}^LL${H}^LH0,0^MD30^PR3^FO30,14${GFA}^FS`;
+ for(const t of L){z+=`^FO0,${y}^A0N,22,20^FB${W},1,0,C^FD${zsafe(t)}^FS`;y+=22}
+ return z+`^FO55,${y+4}^BY2^BEN,56,Y,N^FD${r.ean.slice(0,12)}^FS^FO0,${H-34}^A0N,22,20^FB${W},1,0,C^FDWWW.Clemont.co^FS^PQ${q}^XZ\n`}
+
+function bars(e){const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],
+ R=L.map(s=>[...s].map(b=>b^1).join('')),G=R.map(s=>[...s].reverse().join('')),
+ P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'],d=[...e].map(Number);
+ let s='101';for(let i=0;i<6;i++)s+=(P[d[0]][i]=='L'?L:G)[d[i+1]];s+='01010';for(let i=7;i<13;i++)s+=R[d[i]];return s+'101'}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function preview(r){if(!r){$('pv').innerHTML='';return}
+ const svg=r.ok?`<svg width="190" height="60" viewBox="0 0 95 60" preserveAspectRatio="none">${[...bars(r.ean)].map((x,i)=>x=='1'?`<rect x="${i}" width="1" height="48"/>`:'').join('')}<text x="47.5" y="58" font-size="9" text-anchor="middle" font-family="monospace">${r.ean}</text></svg>`:'<b style="color:#c00">EAN inválido</b>';
+ $('pv').innerHTML=`<div class="tag"><img src="${LOGO}" alt="Clemont"><div>${[r.cat,r.ref,r.sku,'COL/US',r.tc+'/'+r.tu,r.color,r.pvp].map(esc).join('<br>')}</div>${svg}<div style="margin-top:auto">WWW.Clemont.co</div></div>`}
+
+const total=()=>rows.filter(r=>r.ok).reduce((s,r)=>s+r.qty,0);
+function buttons(){const n=total();$('go').disabled=!dev||!n;$('test').disabled=!dev||!rows.some(r=>r.ok);$('dl').disabled=!n}
+function draw(){const t=$('t');if(!rows.length){t.innerHTML='';preview();buttons();return}
+ t.innerHTML='<tr><th>Ref</th><th>SKU</th><th>Color</th><th>Talla</th><th>PVP</th><th>EAN</th><th>Cant.</th></tr>'+rows.map((r,i)=>
+ `<tr data-i="${i}" class="${i==sel?'sel':''}"><td>${esc(r.ref)}</td><td>${esc(r.sku)}</td><td>${esc(r.color)}</td><td>${esc(r.tc)}/${esc(r.tu)}</td><td>${esc(r.pvp)}</td><td style="${r.ok?'':'color:#c00'}">${esc(r.ean)}${r.ok?'':' ✗'}</td><td><input type="number" min="0" value="${r.qty}" data-q="${i}"></td></tr>`).join('');
+ preview(rows[sel]);const bad=rows.filter(r=>!r.ok).length;
+ st(`${rows.length} tallas · ${total()} etiquetas a imprimir${bad?` · ${bad} con EAN inválido (se omiten)`:''}`);buttons()}
+
+$('t').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&e.target.tagName!='INPUT'){sel=+tr.dataset.i;draw()}};
+$('t').oninput=e=>{const i=e.target.dataset.q;if(i!=null){rows[i].qty=Math.max(0,parseInt(e.target.value)||0);buttons()}};
+$('f').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+ const wb=XLSX.read(await file.arrayBuffer());rows=[];
+ for(const n of wb.SheetNames)rows.push(...parse(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})));
+ sel=0;draw();if(!rows.length)st('No encontré la fila de títulos con REFERENCIA y EAN.');e.target.value=''};
+$('tpl').onclick=()=>{const ws=XLSX.utils.aoa_to_sheet([['REFERENCIA','SKU','COLOR','TALLA COL','TALLA USA','PVP FINAL','EAN','DESCRIPCION LARGA','CANTIDAD'],
+ ['EJEMPLO','12345601','BLACK','L',34,390000,'7701234567893','SWEATERS WOMENS EJEMPLO',10]]);
+ ws['!cols']=[14,12,10,10,10,12,16,36,10].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Etiquetas');XLSX.writeFile(wb,'plantilla_etiquetas_clemont.xlsx')};
+const all=()=>rows.filter(r=>r.ok&&r.qty>0).map(r=>zpl(r,r.qty)).join('');
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([all()],{type:'text/plain'}));a.download='etiquetas_clemont.zpl';a.click()};
+
+// Zebra Browser Print: agente local de Zebra que expone las impresoras al navegador.
+let base=null;
+async function find(){for(const b of ['https://localhost:9101','http://localhost:9100']){try{
+ const j=await (await fetch(b+'/available',{signal:AbortSignal.timeout(2500)})).json();base=b;
+ const list=j.printer||[],pr=$('pr');pr.innerHTML=list.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')||'<option>Sin impresoras</option>';
+ const z=list.findIndex(p=>/ZM400/i.test(p.name));if(z>=0)pr.value=z;dev=list[+pr.value]||null;pr.onchange=()=>{dev=list[+pr.value];buttons()};
+ st('Conectado a Zebra Browser Print.');draw();return}catch{}}
+ $('pr').innerHTML='<option>Browser Print no detectado</option>'}
+async function send(z){st('Enviando…');try{const r=await fetch(base+'/write',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({device:dev,data:z})});
+ if(!r.ok)throw new Error('HTTP '+r.status);st('Enviado a '+dev.name)}catch(e){st('Error al imprimir: '+e.message)}}
+$('test').onclick=()=>{const r=rows[sel]?.ok?rows[sel]:rows.find(r=>r.ok);if(r)send(zpl(r,1))};
+$('go').onclick=()=>{if(confirm(`¿Imprimir ${total()} etiquetas?`))send(all())};
+find();
+</script></body></html>
